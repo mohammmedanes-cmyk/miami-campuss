@@ -6,7 +6,7 @@ from seed_data import seed_database
 class MiamiCampusSpecialtyAndMobileTestCase(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        # Initialize test database with Miami Campus sample data
+        # Initialize test database with Philadelphia Campus sample data
         seed_database()
 
     def setUp(self):
@@ -34,7 +34,7 @@ class MiamiCampusSpecialtyAndMobileTestCase(unittest.TestCase):
         """
         # Login as Sarah (Computer Science & IT)
         self.client.post('/login', data={
-            'email': 'sarah.m@student.miami.edu',
+            'email': 'sarah.m@student.philadelphia.edu',
             'password': 'password123'
         }, follow_redirects=True)
 
@@ -53,7 +53,7 @@ class MiamiCampusSpecialtyAndMobileTestCase(unittest.TestCase):
         """
         # Login as Lucas (Medicine & Healthcare)
         self.client.post('/login', data={
-            'email': 'lucas.d@student.miami.edu',
+            'email': 'lucas.d@student.philadelphia.edu',
             'password': 'password123'
         }, follow_redirects=True)
 
@@ -72,7 +72,7 @@ class MiamiCampusSpecialtyAndMobileTestCase(unittest.TestCase):
         """
         # Login as Sarah (Computer Science)
         self.client.post('/login', data={
-            'email': 'sarah.m@student.miami.edu',
+            'email': 'sarah.m@student.philadelphia.edu',
             'password': 'password123'
         }, follow_redirects=True)
 
@@ -88,7 +88,7 @@ class MiamiCampusSpecialtyAndMobileTestCase(unittest.TestCase):
         """
         # Login as Sarah
         self.client.post('/login', data={
-            'email': 'sarah.m@student.miami.edu',
+            'email': 'sarah.m@student.philadelphia.edu',
             'password': 'password123'
         }, follow_redirects=True)
 
@@ -105,7 +105,7 @@ class MiamiCampusSpecialtyAndMobileTestCase(unittest.TestCase):
         """New student registers with Full Name, Specialty, Country, and university email"""
         response = self.client.post('/register', data={
             'full_name': 'Hassan Mansour',
-            'email': 'hassan.m@student.miami.edu',
+            'email': 'hassan.m@student.philadelphia.edu',
             'specialty': 'Electrical Engineering',
             'custom_specialty': '',
             'country': 'Algeria',
@@ -124,7 +124,7 @@ class MiamiCampusSpecialtyAndMobileTestCase(unittest.TestCase):
         """Students can view profiles of peers within their own specialty, but not other departments"""
         # Login as Sarah (CS)
         self.client.post('/login', data={
-            'email': 'sarah.m@student.miami.edu',
+            'email': 'sarah.m@student.philadelphia.edu',
             'password': 'password123'
         }, follow_redirects=True)
 

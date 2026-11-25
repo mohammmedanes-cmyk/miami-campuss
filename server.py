@@ -1,6 +1,6 @@
 """
 ========================================================================
- Miami Campus - Central Network Server (خادم الشبكة المركزي)
+ Philadelphia Campus - Central Network Server (خادم الشبكة المركزي)
  Architecture: Client-Server Model (نظام خادم - زبون)
 ========================================================================
 This server listens on 0.0.0.0, allowing any client device (laptops,
@@ -56,7 +56,7 @@ def run_central_server(host='0.0.0.0', port=5000):
     network_url = f"http://{lan_ip}:{port}"
 
     print("=" * 70)
-    print(" 🏛️  MIAMI CAMPUS - CENTRAL NETWORK SERVER (خادم الشبكة المركزي)")
+    print(" 🏛️  PHILADELPHIA CAMPUS - CENTRAL NETWORK SERVER (خادم الشبكة المركزي)")
     print("    Architecture: Client-Server Model (نظام خادم - زبون)")
     print("    Strict Specialty Isolation (كل طالب يرى تخصصـه فقط)")
     print("=" * 70)

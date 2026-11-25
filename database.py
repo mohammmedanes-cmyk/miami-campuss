@@ -162,6 +162,12 @@ def init_db():
                     country TEXT NOT NULL,
                     bio TEXT DEFAULT '',
                     avatar_color TEXT DEFAULT '#1E3A8A',
+                    role TEXT DEFAULT 'student',
+                    academic_year TEXT DEFAULT '1st Year (السنة الأولى)',
+                    class_name TEXT DEFAULT 'Class A',
+                    living_street TEXT DEFAULT '',
+                    parents_name TEXT DEFAULT '',
+                    parents_phone TEXT DEFAULT '',
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 );
 
@@ -190,9 +196,24 @@ def init_db():
                     UNIQUE(user_id, post_id)
                 );
 
+                CREATE TABLE IF NOT EXISTS grades (
+                    id SERIAL PRIMARY KEY,
+                    student_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                    teacher_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                    subject TEXT NOT NULL,
+                    score REAL NOT NULL,
+                    max_score REAL DEFAULT 20.0,
+                    grade_letter TEXT DEFAULT '',
+                    semester TEXT DEFAULT 'Semester 1',
+                    notes TEXT DEFAULT '',
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                );
+
                 CREATE INDEX IF NOT EXISTS idx_posts_specialty ON posts (specialty);
                 CREATE INDEX IF NOT EXISTS idx_posts_created ON posts (created_at DESC);
                 CREATE INDEX IF NOT EXISTS idx_comments_post ON comments (post_id);
+                CREATE INDEX IF NOT EXISTS idx_grades_student ON grades (student_id);
+                CREATE INDEX IF NOT EXISTS idx_grades_teacher ON grades (teacher_id);
             """)
             conn.commit()
             conn.close()
@@ -226,11 +247,34 @@ def migrate_db():
                 ("last_name", "TEXT DEFAULT ''"),
                 ("date_of_birth", "TEXT DEFAULT ''"),
                 ("photo_url", "TEXT DEFAULT ''"),
-                ("student_id_code", "TEXT DEFAULT ''")
+                ("student_id_code", "TEXT DEFAULT ''"),
+                ("role", "TEXT DEFAULT 'student'"),
+                ("academic_year", "TEXT DEFAULT '1st Year (السنة الأولى)'"),
+                ("class_name", "TEXT DEFAULT 'Class A'"),
+                ("living_street", "TEXT DEFAULT ''"),
+                ("parents_name", "TEXT DEFAULT ''"),
+                ("parents_phone", "TEXT DEFAULT ''")
             ]
             for col_name, col_def in new_columns:
                 if col_name not in existing_cols:
                     cur.execute(f"ALTER TABLE users ADD COLUMN {col_name} {col_def}")
+
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS grades (
+                    id SERIAL PRIMARY KEY,
+                    student_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                    teacher_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                    subject TEXT NOT NULL,
+                    score REAL NOT NULL,
+                    max_score REAL DEFAULT 20.0,
+                    grade_letter TEXT DEFAULT '',
+                    semester TEXT DEFAULT 'Semester 1',
+                    notes TEXT DEFAULT '',
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                );
+                CREATE INDEX IF NOT EXISTS idx_grades_student ON grades (student_id);
+                CREATE INDEX IF NOT EXISTS idx_grades_teacher ON grades (teacher_id);
+            """)
             conn.commit()
             conn.close()
         else:
@@ -244,12 +288,37 @@ def migrate_db():
                 ("last_name", "TEXT DEFAULT ''"),
                 ("date_of_birth", "TEXT DEFAULT ''"),
                 ("photo_url", "TEXT DEFAULT ''"),
-                ("student_id_code", "TEXT DEFAULT ''")
+                ("student_id_code", "TEXT DEFAULT ''"),
+                ("role", "TEXT DEFAULT 'student'"),
+                ("academic_year", "TEXT DEFAULT '1st Year (السنة الأولى)'"),
+                ("class_name", "TEXT DEFAULT 'Class A'"),
+                ("living_street", "TEXT DEFAULT ''"),
+                ("parents_name", "TEXT DEFAULT ''"),
+                ("parents_phone", "TEXT DEFAULT ''")
             ]
 
             for col_name, col_def in new_columns:
                 if col_name not in existing_cols:
                     cursor.execute(f"ALTER TABLE users ADD COLUMN {col_name} {col_def}")
+
+            cursor.executescript("""
+                CREATE TABLE IF NOT EXISTS grades (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    student_id INTEGER NOT NULL,
+                    teacher_id INTEGER,
+                    subject TEXT NOT NULL,
+                    score REAL NOT NULL,
+                    max_score REAL DEFAULT 20.0,
+                    grade_letter TEXT DEFAULT '',
+                    semester TEXT DEFAULT 'Semester 1',
+                    notes TEXT DEFAULT '',
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    FOREIGN KEY (student_id) REFERENCES users (id) ON DELETE CASCADE,
+                    FOREIGN KEY (teacher_id) REFERENCES users (id) ON DELETE SET NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_grades_student ON grades (student_id);
+                CREATE INDEX IF NOT EXISTS idx_grades_teacher ON grades (teacher_id);
+            """)
 
             cursor.execute("SELECT id, full_name, first_name, last_name, date_of_birth, student_id_code FROM users")
             rows = cursor.fetchall()
@@ -351,8 +420,8 @@ def sync_backup_users():
                 cur.execute("SELECT id FROM users WHERE email = %s", (email,))
                 if not cur.fetchone():
                     cur.execute("""
-                        INSERT INTO users (full_name, first_name, last_name, date_of_birth, photo_url, student_id_code, email, password_hash, specialty, country, bio, avatar_color)
-                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                        INSERT INTO users (full_name, first_name, last_name, date_of_birth, photo_url, student_id_code, email, password_hash, specialty, country, bio, avatar_color, role, academic_year, class_name, living_street, parents_name, parents_phone)
+                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                     """, (
                         u.get('full_name', ''),
                         u.get('first_name', ''),
@@ -365,7 +434,13 @@ def sync_backup_users():
                         u.get('specialty', 'Computer Science & IT'),
                         u.get('country', 'United States'),
                         u.get('bio', ''),
-                        u.get('avatar_color', '#1E3A8A')
+                        u.get('avatar_color', '#1E3A8A'),
+                        u.get('role', 'student'),
+                        u.get('academic_year', '1st Year (السنة الأولى)'),
+                        u.get('class_name', 'Class A'),
+                        u.get('living_street', ''),
+                        u.get('parents_name', ''),
+                        u.get('parents_phone', '')
                     ))
             conn.commit()
             conn.close()
@@ -379,8 +454,8 @@ def sync_backup_users():
                 cur.execute("SELECT id FROM users WHERE email = ?", (email,))
                 if not cur.fetchone():
                     cur.execute("""
-                        INSERT INTO users (full_name, first_name, last_name, date_of_birth, photo_url, student_id_code, email, password_hash, specialty, country, bio, avatar_color)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        INSERT INTO users (full_name, first_name, last_name, date_of_birth, photo_url, student_id_code, email, password_hash, specialty, country, bio, avatar_color, role, academic_year, class_name, living_street, parents_name, parents_phone)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """, (
                         u.get('full_name', ''),
                         u.get('first_name', ''),
@@ -393,7 +468,13 @@ def sync_backup_users():
                         u.get('specialty', 'Computer Science & IT'),
                         u.get('country', 'United States'),
                         u.get('bio', ''),
-                        u.get('avatar_color', '#1E3A8A')
+                        u.get('avatar_color', '#1E3A8A'),
+                        u.get('role', 'student'),
+                        u.get('academic_year', '1st Year (السنة الأولى)'),
+                        u.get('class_name', 'Class A'),
+                        u.get('living_street', ''),
+                        u.get('parents_name', ''),
+                        u.get('parents_phone', '')
                     ))
             conn.commit()
             conn.close()

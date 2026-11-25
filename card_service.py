@@ -55,12 +55,57 @@ def generate_qr_base64(url):
     b64_str = base64.b64encode(buf.getvalue()).decode('ascii')
     return f"data:image/png;base64,{b64_str}"
 
-def get_student_transcript(student):
+def get_student_transcript(student, db=None):
     """
     Generates verified academic grade transcript records tailored to the student's major.
+    Integrates real teacher-submitted grades from the database if available.
     """
     specialty = student.get('specialty', '')
+    student_id = student.get('id')
     
+    real_grades = []
+    if db and student_id:
+        try:
+            rows = db.execute("""
+                SELECT g.*, u.full_name as teacher_name 
+                FROM grades g 
+                LEFT JOIN users u ON g.teacher_id = u.id 
+                WHERE g.student_id = ? 
+                ORDER BY g.created_at ASC
+            """, (student_id,)).fetchall()
+            for r in rows:
+                row_dict = dict(r)
+                score = float(row_dict.get('score', 0.0))
+                max_score = float(row_dict.get('max_score', 20.0))
+                ratio = score / max_score if max_score > 0 else 0
+                
+                letter = row_dict.get('grade_letter')
+                if not letter:
+                    if ratio >= 0.90: letter = 'A+'
+                    elif ratio >= 0.85: letter = 'A'
+                    elif ratio >= 0.80: letter = 'A-'
+                    elif ratio >= 0.75: letter = 'B+'
+                    elif ratio >= 0.70: letter = 'B'
+                    elif ratio >= 0.65: letter = 'B-'
+                    elif ratio >= 0.60: letter = 'C+'
+                    elif ratio >= 0.50: letter = 'C'
+                    else: letter = 'F'
+                
+                points = 4.0 * ratio
+                real_grades.append({
+                    'code': row_dict.get('subject', 'Course')[:7].strip().upper(),
+                    'title': row_dict.get('subject', 'Course'),
+                    'credits': 4,
+                    'score': f"{score:.1f}/{max_score:.0f}",
+                    'grade': letter,
+                    'points': round(points, 2),
+                    'teacher': row_dict.get('teacher_name') or 'Department Faculty',
+                    'notes': row_dict.get('notes', ''),
+                    'semester': row_dict.get('semester', 'Semester 1')
+                })
+        except Exception as e:
+            print(f"[!] Warning reading teacher grades: {e}")
+
     courses_map = {
         'Computer Science & IT': [
             {'code': 'CSC 101', 'title': 'Introduction to Computer Science & Python', 'credits': 4, 'grade': 'A', 'points': 4.0},
@@ -114,14 +159,18 @@ def get_student_transcript(student):
         {'code': 'UNIV 490', 'title': 'Senior Honors Capstone Project', 'credits': 4, 'grade': 'A', 'points': 4.0},
     ]
 
-    courses = courses_map.get(specialty, default_courses)
-    total_credits = sum(c['credits'] for c in courses)
-    total_points = sum(c['credits'] * c['points'] for c in courses)
-    gpa = round(total_points / total_credits, 2)
+    courses = real_grades if real_grades else courses_map.get(specialty, default_courses)
+    total_credits = sum(c.get('credits', 4) for c in courses)
+    total_points = sum(c.get('credits', 4) * c.get('points', 4.0) for c in courses)
+    gpa = round(total_points / total_credits, 2) if total_credits > 0 else 4.00
+
+    academic_year = student.get('academic_year') or '3rd Year (السنة الثالثة)'
+    class_name = student.get('class_name') or 'Class A'
 
     return {
-        'academic_year': '2025 - 2026',
-        'semester': 'Spring Semester (Final)',
+        'academic_year': academic_year,
+        'class_name': class_name,
+        'semester': '2026 Academic Session (Official)',
         'courses': courses,
         'total_credits': total_credits,
         'cumulative_gpa': f"{gpa:.2f}",
@@ -129,5 +178,6 @@ def get_student_transcript(student):
         'academic_standing': "Dean's Honors List &bull; Summa Cum Laude",
         'status': 'Officially Verified &bull; Active Enrolled',
         'registrar': 'Office of the University Registrar - Philadelphia Campus',
-        'seal_code': f"REG-PC-{student.get('id', 1):04d}-VERIFIED"
+        'seal_code': f"REG-PC-{student.get('id', 1):04d}-VERIFIED",
+        'has_real_teacher_grades': bool(real_grades)
     }

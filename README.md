@@ -1,4 +1,4 @@
-# Miami Campus 🏛️
+# Philadelphia Campus 🏛️
 > Private University Student Discussion Platform based on the **Client-Server Architecture** (نظام شبكة خادم - عميل / زبون) in **Crimson Red & Navy Blue**.
 
 ---
@@ -7,7 +7,7 @@
 
 ```
         ┌────────────────────────────────────────────────────────┐
-        │       MIAMI CAMPUS CENTRAL SERVER (الخادم المركزي)     │
+        │       PHILADELPHIA CAMPUS CENTRAL SERVER (الخادم المركزي)     │
         │           Runs on: 0.0.0.0:5000 (Waitress WSGI)        │
         │           Database: university_forum.db (SQLite)       │
         └───────────────────────────┬────────────────────────────┘

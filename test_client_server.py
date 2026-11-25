@@ -19,7 +19,7 @@ class ClientServerApiTestCase(unittest.TestCase):
         self.assertEqual(res.status_code, 200)
         data = res.get_json()
         self.assertEqual(data['status'], 'online')
-        self.assertEqual(data['server'], 'Miami Campus Central Server')
+        self.assertEqual(data['server'], 'Philadelphia Campus Central Server')
         self.assertIn('Client-Server', data['architecture'])
         self.assertIn('Strict', data['specialty_isolation'])
 
@@ -27,7 +27,7 @@ class ClientServerApiTestCase(unittest.TestCase):
         """Client registers student with full name, specialty, country, and university email"""
         payload = {
             'full_name': 'Zackary Taylor',
-            'email': 'zackary.t@student.miami.edu',
+            'email': 'zackary.t@student.philadelphia.edu',
             'specialty': 'Civil & Architectural Engineering',
             'country': 'Canada',
             'password': 'password123',
@@ -58,7 +58,7 @@ class ClientServerApiTestCase(unittest.TestCase):
     def test_04_api_client_login(self):
         """Client authenticates with server credentials"""
         payload = {
-            'email': 'sarah.m@student.miami.edu',
+            'email': 'sarah.m@student.philadelphia.edu',
             'password': 'password123'
         }
         res = self.client.post('/api/login', json=payload)

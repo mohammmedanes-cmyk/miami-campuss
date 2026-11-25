@@ -1,6 +1,6 @@
 """
 ========================================================================
- Miami Campus - Student Network Client (برنامج الزبون / العميل)
+ Philadelphia Campus - Student Network Client (برنامج الزبون / العميل)
  Architecture: Client-Server Model (نظام خادم - زبون)
  Strict Specialty Isolation (كل طالب يرى تخصصـه فقط)
 ========================================================================
@@ -43,7 +43,7 @@ class MiamiCampusClient:
             return {"success": False, "error": str(e)}
 
     def check_server(self):
-        print(f"\n[*] Connecting to Miami Campus Server at {self.server_url}...")
+        print(f"\n[*] Connecting to Philadelphia Campus Server at {self.server_url}...")
         res = self._request("/api/status")
         if res.get("status") == "online":
             print(f" [✓] Connected to       : {res.get('server')}")
@@ -67,7 +67,7 @@ class MiamiCampusClient:
         }
         res = self._request("/api/register", method="POST", data=data)
         if res.get("success"):
-            print(f"\n[✓] Registration Successful! Welcome {full_name} to Miami Campus.")
+            print(f"\n[✓] Registration Successful! Welcome {full_name} to Philadelphia Campus.")
             print(f"[✓] Assigned to private channel: {specialty}")
             self.current_user = res.get("student")
             return True
@@ -143,7 +143,7 @@ def interactive_client(server_url):
             user_info = "Guest (Not signed in)"
 
         print("\n" + "=" * 60)
-        print(" 🏛️  MIAMI CAMPUS - STUDENT CLIENT CONSOLE (واجهة الزبون)")
+        print(" 🏛️  PHILADELPHIA CAMPUS - STUDENT CLIENT CONSOLE (واجهة الزبون)")
         print(f" Current Status: {user_info}")
         print("=" * 60)
         print(" 1. View My Department Discussions (عرض مناقشات تخصصي فقط)")
@@ -170,7 +170,7 @@ def interactive_client(server_url):
             name = input("Full Name: ").strip()
             spec = input("Specialty / Major: ").strip()
             country = input("Country: ").strip()
-            email = input("Miami Email (@student.miami.edu): ").strip()
+            email = input("Miami Email (@student.philadelphia.edu): ").strip()
             pwd = input("Password (min 6 chars): ").strip()
             bio = input("Bio (optional): ").strip()
             client.register(name, email, spec, country, pwd, bio)
@@ -190,14 +190,14 @@ def interactive_client(server_url):
         elif choice == '6':
             client.check_server()
         elif choice == '7':
-            print("Exiting Miami Campus Client. Goodbye!")
+            print("Exiting Philadelphia Campus Client. Goodbye!")
             break
         else:
             print("Invalid option. Please choose 1-7.")
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description="Miami Campus Network Client (برنامج الزبون)")
-    parser.add_argument('--server', default=DEFAULT_SERVER, help="Miami Campus Server URL (e.g. http://192.168.1.12:5000)")
+    parser = argparse.ArgumentParser(description="Philadelphia Campus Network Client (برنامج الزبون)")
+    parser.add_argument('--server', default=DEFAULT_SERVER, help="Philadelphia Campus Server URL (e.g. http://192.168.1.12:5000)")
     args = parser.parse_args()
 
     interactive_client(args.server)
